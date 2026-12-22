@@ -11,7 +11,8 @@ microservices-remote-repo/
 ├── .gitignore          # Ignored OS, IDE, environment, log, and temp files
 ├── README.md           # Project overview & Git/GitHub practical guide
 └── lab-1/
-    └── app.py          # Lab 1 starter Python script
+    ├── app.py          # Lab 1 starter Python script
+    └── calculator.py   # Basic arithmetic module added via feature branch
 ```
 
 ---
@@ -34,6 +35,21 @@ Expected output:
 
 ```text
 Hello to the World of Microservice
+```
+
+Run [lab-1/calculator.py](lab-1/calculator.py):
+
+```powershell
+python lab-1/calculator.py
+```
+
+Expected output:
+
+```text
+Add: 10 + 5 = 15
+Subtract: 10 - 5 = 5
+Multiply: 10 * 5 = 50
+Divide: 10 / 5 = 2.0
 ```
 
 ---
@@ -104,45 +120,103 @@ git remote -v
 git push -u origin main
 ```
 
-### 5. Syncing Changes (`push`, `pull`, `fetch`, `clone`)
+### 5. Checking & Changing Remote URLs
 
 ```powershell
-# Push local commits to GitHub
+# List all configured remotes and their fetch/push URLs
+git remote -v
+
+# Print only the URL for 'origin'
+git remote get-url origin
+
+# Change an existing remote URL (e.g., renamed repo or switching HTTPS/SSH)
+git remote set-url origin https://github.com/Priyansh9506/new-repo-name.git
+
+# Add a second remote (e.g., upstream or backup)
+git remote add upstream https://github.com/<OTHER_OWNER>/microservices-remote-repo.git
+
+# Remove a remote
+git remote remove upstream
+```
+
+### 6. Pushing Different Targets & Syncing (`push`, `pull`, `fetch`, `clone`)
+
+#### Pushing in Different Situations
+
+```powershell
+# 1. Push the current tracked branch (e.g., main)
 git push
 
+# 2. Push main explicitly to origin
+git push origin main
+
+# 3. Push a new feature branch and set upstream tracking (-u)
+git push -u origin feature/basic-python
+
+# 4. Push all local branches at once (main + feature branches)
+git push --all origin
+
+# 5. Push to a different remote (when multiple remotes exist)
+git push <remote-name> main
+
+# 6. Push a local branch to a differently named remote branch
+git push origin feature/basic-python:new-branch-name
+
+# 7. Push release tags
+git push --tags
+
+# 8. Safely force-push after amending/rebasing an unshared feature branch
+git push --force-with-lease
+```
+
+#### Pulling, Fetching & Cloning
+
+```powershell
 # Fetch and merge remote changes into current branch
 git pull
 
-# Download remote changes without merging
+# Pull without creating extra merge commits (rebase local commits on top)
+git pull --rebase
+
+# Download remote changes without modifying local files
 git fetch origin
 
 # Clone a repository to a local machine
 git clone https://github.com/Priyansh9506/microservices-remote-repo.git
 ```
 
-### 6. Branching, Merging & Pull Requests
+### 7. Branching, Merging & Pull Requests
 
 ```powershell
-# List branches
+# List local and remote branches
 git branch -a
 
 # Create and switch to a new feature/lab branch
-git switch -c feature/lab-2
+git switch -c feature/basic-python
 
-# Switch back to main and merge the branch
+# Switch back to main and fast-forward merge (when no extra commits on main)
 git switch main
-git merge feature/lab-2
+git merge feature/basic-python
+
+# Merge while keeping an explicit merge commit in history (great for lab demos)
+git merge --no-ff feature/basic-python -m "Merge branch 'feature/basic-python' into main"
 
 # Delete a merged local branch
-git branch -d feature/lab-2
+git branch -d feature/basic-python
+
+# Force-delete an unmerged local branch
+git branch -D feature/basic-python
+
+# Delete a branch on GitHub
+git push origin --delete feature/basic-python
 
 # Push a branch and open a Pull Request with GitHub CLI
-git push -u origin feature/lab-2
+git push -u origin feature/basic-python
 gh pr create --fill
 gh pr list
 ```
 
-### 7. Managing Collaborators via GitHub CLI (`gh api`)
+### 8. Managing Collaborators via GitHub CLI (`gh api`)
 
 ```powershell
 # Invite a collaborator with write (push) access
@@ -160,7 +234,7 @@ gh api -X DELETE repos/Priyansh9506/microservices-remote-repo/collaborators/<USE
 
 Available permission levels: `pull` (read), `triage`, `push` (read/write), `maintain`, `admin`.
 
-### 8. Inspecting Diffs & Undoing Mistakes
+### 9. Inspecting Diffs, Undoing Mistakes & Common Situations
 
 ```powershell
 # See unstaged changes
@@ -172,6 +246,20 @@ git diff --cached
 # Discard uncommitted changes in a file
 git restore <file>
 
+# Add a forgotten file or fix the message of the last unpushed commit
+git add .gitignore
+git commit --amend -m "Updated commit message"
+
+# Temporarily shelve uncommitted work to switch branches cleanly
+git stash
+git stash pop
+
 # Safely undo a pushed commit by creating a new revert commit
 git revert <commit-hash>
+
+# Resolve a merge conflict:
+# 1. Edit conflicted files to keep desired code (remove <<<<<<<, =======, >>>>>>>)
+# 2. Stage resolved files and finish the merge commit
+git add <resolved-file>
+git commit
 ```
